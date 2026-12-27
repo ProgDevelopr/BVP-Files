@@ -1,0 +1,131 @@
+# WARNING
+# This is not real, this is just a demonstration of how a .bvp file could be structured.
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  test.bvp — configuration for BTI
+#  (BVP Test Implementation)
+#
+#  A tool that exercises the .bvp format:
+#    [key] value        define a key
+#    # comment          whole-line or inline comment
+#    [otherkey]         reference another key (resolved in definition order)
+#    [[...]]            literal brackets, not a reference
+#
+#  Rules:
+#    - A key may only reference keys defined above it
+#    - [known_key]   → resolved value
+#    - [unknown_key] → key name, brackets stripped (like f"{x}")
+#    - [[literal]]   → literal brackets preserved
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── identity ─────────────────────────────────────────────────────────────────
+[tool_name]        bti
+[tool_full_name]   Bvp Test Implementation
+[tool_version]     0.9.0-rc1
+[tool_homepage]    https://example.org/bti
+[tool_license]     MIT
+[tool_tagline]     Parses brackets so you don't have to.
+
+# ── paths ────────────────────────────────────────────────────────────────────
+[home_dir]         ~/.bti
+[config_dir]       [home_dir]/config
+[cache_dir]        [home_dir]/cache
+[log_dir]          [home_dir]/logs
+[fixture_dir]      [home_dir]/fixtures
+[report_dir]       [home_dir]/reports
+[state_file]       [home_dir]/state.json
+[lock_file]        [home_dir]/bti.lock
+
+# ── test defaults ────────────────────────────────────────────────────────────
+[default_suite]    smoke
+[default_format]   text
+[default_timeout]  30
+[default_parallel] 1
+[stop_on_first_fail] true
+[shuffle_tests]    false
+[seed]             0
+[verbose]          false
+[color]            true
+
+# ── suites ───────────────────────────────────────────────────────────────────
+[suite_1]          smoke
+[suite_2]          parse
+[suite_3]          resolve
+[suite_4]          roundtrip
+[suite_5]          fuzz
+[suite_6]          regression
+[suites]           [suite_1],[suite_2],[suite_3],[suite_4],[suite_5],[suite_6]
+
+# ── parser behaviour under test ──────────────────────────────────────────────
+[parser_strict]        true
+[parser_case_sensitive] false
+[parser_allow_empty_value] true
+[parser_allow_inline_comment] true
+[parser_max_line_bytes] 4096
+[parser_max_file_mb]   16
+
+# ── fixture files ────────────────────────────────────────────────────────────
+[fixture_smoke]     [fixture_dir]/smoke.bvp
+[fixture_parse]     [fixture_dir]/parse.bvp
+[fixture_resolve]   [fixture_dir]/resolve.bvp
+[fixture_roundtrip] [fixture_dir]/roundtrip.bvp
+[fixture_fuzz]      [fixture_dir]/fuzz.bvp
+[fixture_regression] [fixture_dir]/regression.bvp
+[fixture_missing]   [fixture_dir]/not_here.bvp
+
+# ── reporting ────────────────────────────────────────────────────────────────
+[report_enabled]    true
+[report_format]     [default_format]
+[report_dir_used]   [report_dir]/[tool_version]
+[report_file]       [report_dir_used]/report.[report_format]
+[report_junit]      [report_dir_used]/junit.xml
+[report_summary]    true
+[report_failures_only] false
+
+# ── logging ──────────────────────────────────────────────────────────────────
+[log_level]         info
+[log_file]          [log_dir]/bti.log
+[log_format]        %(asctime)s %(levelname)-8s %(name)s: %(message)s
+[log_rotate_mb]     10
+[log_keep_files]    5
+[log_timestamps]    true
+
+# ── fuzz suite knobs ─────────────────────────────────────────────────────────
+[fuzz_iterations]   10000
+[fuzz_max_depth]    8
+[fuzz_max_refs]     32
+[fuzz_seed]         [seed]
+[fuzz_stop_on_crash] true
+
+# ── examples of every parser edge case ───────────────────────────────────────
+[ex_literal]        The tag is written [[like this]] in docs.
+[ex_escaped_both]   [[open]] and [[close]] are both literal.
+[ex_inline_comment] value # this part is stripped
+[ex_empty_value]    
+[ex_ref_to_empty]   "[ex_empty_value]" is empty
+[ex_unresolved]     see [no_such_key] for details
+[ex_chain_a]        alpha
+[ex_chain_b]        [ex_chain_a]-beta
+[ex_chain_c]        [ex_chain_b]-gamma
+[ex_nested_literal] outer [[[ex_chain_a]]] inner
+[ex_self_ref]       [ex_self_ref]
+
+# ── self-test expectations ───────────────────────────────────────────────────
+# These are read by the "parse" and "resolve" suites to verify behaviour.
+[expect_ex_literal]      The tag is written [like this] in docs.
+[expect_ex_chain_c]      alpha-beta-gamma
+[expect_ex_unresolved]   see no_such_key for details
+[expect_ex_multi_ref]    bti v0.9.0-rc1 by The BVP Working Group
+[expect_ex_ref_to_empty] "" is empty
+
+# ── ui ───────────────────────────────────────────────────────────────────────
+[progress_bar]      true
+[spinner_style]     dots
+[date_format]       %Y-%m-%d %H:%M:%S
+[page_size]         50
+[unicode]           true
+
+# ── notifications ────────────────────────────────────────────────────────────
+[notify_on_success] false
+[notify_on_failure] true
+[notify_command]    notify-send "[tool_name]" "[tool_name] finished: $STATUS"
